@@ -10,32 +10,46 @@ namespace Employee_Managment_System.Controllers
     [ApiController]
     public class EmployeeController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        public EmployeeController(AppDbContext context)
-        { 
-            _context = context;
-        }
-        [HttpGet] 
-        public IActionResult Get()
+        private readonly IRepository<Employee> _employeeRepository;
+        public EmployeeController(IRepository<Employee> employeeRepository)
         {
-            //_context.Employees.ToList()
-            return Ok(_context.Employees.ToList());
+            this._employeeRepository = employeeRepository;
+        }
+        [HttpGet]
+        public async Task<IActionResult> Get()
+        {
+            return Ok(await _employeeRepository.GetAllAsync());
         }
 
         [HttpPost]
         public async Task<IActionResult> AddEmployee([FromBody] Employee model)
         {
-            await _context.Employees.AddAsync(model);
-            await _context.SaveChangesAsync();
+            await _employeeRepository.AddAsync(model);
+            await _employeeRepository.SaveChangesAsync();
             return Ok();
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateEmployee([FromRoute] int id, [FromBody] Employee model)
         {
-            var employee = await _context.Employees.FindAsync(id);
-            await _context.Employees.AddAsync(model);
-            await _context.SaveChangesAsync();
+            var employee = await _employeeRepository.FindByIdAsync(id);
+            employee.Name = model.Name;
+            employee.Email = model.Email;
+            employee.Phone = model.Phone;
+            employee.LastWorkingDate = model.LastWorkingDate;
+            employee.JobTitle = model.JobTitle;
+
+            _employeeRepository.Update(employee);
+            await _employeeRepository.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteEmployee([FromRoute] int id)
+        {
+            await _employeeRepository.DeleteAsync(id);
+            await _employeeRepository.SaveChangesAsync();
             return Ok();
         }
     }
