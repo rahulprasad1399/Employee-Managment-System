@@ -15,7 +15,7 @@ namespace Employee_Managment_System.Entity
         public Department? Department { get; set; }
         public DateTime JoiningDate { get; set; }
         public DateTime LastWorkingDate { get; set; }
-        public DateOnly DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
     }
 
 
